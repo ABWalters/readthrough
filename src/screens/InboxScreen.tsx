@@ -10,11 +10,12 @@ import { describeError } from "../github/source.ts";
 import { useApp } from "../state/app.tsx";
 import { scoped } from "../state/scoped.tsx";
 import { navigate } from "../state/router";
-import { Button, IconButton, Meta, Notice, Skeleton, type } from "../ui/common.tsx";
+import { Button, IconButton, Notice, Skeleton, type } from "../ui/common.tsx";
 import { useLayout } from "../ui/useLayout.ts";
 import { c, gutter } from "../ui/theme.ts";
 import { InboxHeader } from "./InboxHeader.tsx";
 import { InboxPreview } from "./InboxPreview.tsx";
+import { InboxRow } from "./InboxRow.tsx";
 import { useInbox } from "./useInbox.ts";
 import { RepoFilterSheet } from "./RepoFilterSheet.tsx";
 
@@ -123,26 +124,14 @@ function Inbox({ repos }: { repos: readonly string[] }) {
       {items.length > 0 && (
         <View style={{ borderWidth: 1, borderColor: c.line, borderRadius: 6 }}>
           {items.map((pull, index) => (
-            <Pressable
+            <InboxRow
               key={pull.id}
-              testID="pull-row"
-              accessibilityRole="link"
-              aria-current={desk && pull.id === previewed ? "true" : undefined}
+              pull={pull}
+              index={index}
+              desk={desk}
+              picked={pull.id === previewed}
               onPress={() => open(pull.id)}
-              style={[
-                { padding: 14, gap: 6, borderTopWidth: index ? 1 : 0, borderTopColor: c.line2 },
-                desk && { paddingLeft: 11, borderLeftWidth: 3, borderLeftColor: pull.id === previewed ? c.fg : "transparent", backgroundColor: pull.id === previewed ? c.track : c.bg },
-              ]}
-            >
-              <Text style={type.meta}>
-                {String(index + 1).padStart(2, "0")} · {pull.repo} · #{pull.number}
-              </Text>
-              <Text style={[type.subhead, desk && { fontSize: 16, lineHeight: 21 }]}>{pull.title}</Text>
-              <View style={{ flexDirection: "row", gap: 6 }}>
-                <Meta>{pull.author}</Meta>
-                <Meta>{timeAgo(pull.updatedAt)}</Meta>
-              </View>
-            </Pressable>
+            />
           ))}
         </View>
       )}
