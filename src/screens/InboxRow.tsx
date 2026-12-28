@@ -7,19 +7,21 @@ import type { PullRequestSummary } from "../domain/pull-request.ts";
 import { timeAgo } from "../domain/time.ts";
 import { type } from "../ui/common.tsx";
 import { c, font } from "../ui/theme.ts";
-import { MAX_FONT_SCALE, rowMinHeight, TITLE_LINES } from "./row-metrics.ts";
+import { MAX_FONT_SCALE, rowMinHeight, type TitleLines } from "./row-metrics.ts";
 
 export interface InboxRowProps {
   readonly pull: PullRequestSummary;
   readonly index: number;
   readonly desk: boolean;
+  // Set by the list's width, not the screen's: one line on a wide list, two on a narrow one.
+  readonly titleLines: TitleLines;
   // The row previewed beside the list on the desk layout.
   readonly picked: boolean;
   readonly onPress: () => void;
 }
 
-export function InboxRow({ pull, index, desk, picked, onPress }: InboxRowProps) {
-  const minHeight = rowMinHeight(desk, PixelRatio.getFontScale());
+export function InboxRow({ pull, index, desk, titleLines, picked, onPress }: InboxRowProps) {
+  const minHeight = rowMinHeight(desk, PixelRatio.getFontScale(), titleLines);
   const first = index === 0;
   return (
     <Pressable
@@ -60,7 +62,7 @@ export function InboxRow({ pull, index, desk, picked, onPress }: InboxRowProps) 
         </Text>
       </View>
       <Text
-        numberOfLines={TITLE_LINES}
+        numberOfLines={titleLines}
         maxFontSizeMultiplier={MAX_FONT_SCALE}
         style={[type.subhead, desk && { fontSize: 16, lineHeight: 21 }]}
       >

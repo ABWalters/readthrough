@@ -16,6 +16,7 @@ import { c, gutter } from "../ui/theme.ts";
 import { InboxHeader } from "./InboxHeader.tsx";
 import { InboxPreview } from "./InboxPreview.tsx";
 import { InboxRow } from "./InboxRow.tsx";
+import { titleLinesFor } from "./row-metrics.ts";
 import { useInbox } from "./useInbox.ts";
 import { RepoFilterSheet } from "./RepoFilterSheet.tsx";
 
@@ -29,6 +30,8 @@ function Inbox({ repos }: { repos: readonly string[] }) {
   const insets = useSafeAreaInsets();
   const [filtering, setFiltering] = useState(false);
   const [query, setQuery] = useState("");
+  // The list's own width decides its title lines. Until it is measured, rows take two.
+  const [listWidth, setListWidth] = useState(0);
   const { desk, wide } = useLayout();
   const [chosen, setChosen] = useState(picked);
   // The address wins; without one, the saved filter applies.
@@ -128,13 +131,17 @@ function Inbox({ repos }: { repos: readonly string[] }) {
         />
       )}
       {items.length > 0 && (
-        <View style={{ borderWidth: 1, borderColor: c.line, borderRadius: 6 }}>
+        <View
+          style={{ borderWidth: 1, borderColor: c.line, borderRadius: 6 }}
+          onLayout={(event) => setListWidth(event.nativeEvent.layout.width)}
+        >
           {items.map((pull, index) => (
             <InboxRow
               key={pull.id}
               pull={pull}
               index={index}
               desk={desk}
+              titleLines={titleLinesFor(listWidth)}
               picked={pull.id === previewed}
               onPress={() => open(pull.id)}
             />
