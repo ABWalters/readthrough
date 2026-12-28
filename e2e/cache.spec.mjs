@@ -84,7 +84,6 @@ test("shows the saved list at once, keeps it when a refresh fails, and clears it
   await page.reload();
   await expect(page.getByTestId("pull-row")).toHaveCount(40, { timeout: 1500 });
   await expect(page.getByText(/refreshing…/)).toBeVisible();
-  await expect(page.getByText(/updated/)).toBeVisible();
   await expect(page.getByTestId("pull-row")).toHaveCount(40);
 
   state.down = true;
@@ -141,7 +140,6 @@ test("reads a saved inbox once when they are over a minute old", async ({ page }
   state.delay = 500;
   await page.reload();
   await expect(page.getByText(/refreshing…/)).toBeVisible();
-  await expect(page.getByText(/updated just now/)).toBeVisible();
   await page.waitForTimeout(1500);
   // Two searches of 20 for the rows, and two of 100 for the light list.
   expect(state.sizes.sort((a, b) => a - b)).toEqual([20, 20, 100, 100]);

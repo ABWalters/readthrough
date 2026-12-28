@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { MAX_FONT_SCALE, rowMinHeight } from "./row-metrics.ts";
+import { MAX_FONT_SCALE, rowMinHeight, TITLE_LINES } from "./row-metrics.ts";
 
 describe("rowMinHeight", () => {
-  it("is tall enough for a two-line title and the badges under it", () => {
-    // Phone: 1 divider + 2 x 14 padding + 15 index + 2 x 25 title + 21 chips + 2 x 6 gaps.
-    expect(rowMinHeight(false, 1)).toBe(1 + 28 + 15 + 50 + 21 + 12);
+  it("is tall enough for a two-line title, the top line and the bottom line", () => {
+    // Phone: 1 divider + 2 x 14 padding + 20 top line + 6 gap + 2 x 25 title + 6 gap + 17 bottom.
+    expect(rowMinHeight(false, 1)).toBe(1 + 28 + 20 + 6 + 50 + 6 + 17);
     // Desk: the title line is 21 pt there.
-    expect(rowMinHeight(true, 1)).toBe(1 + 28 + 15 + 42 + 21 + 12);
+    expect(rowMinHeight(true, 1)).toBe(1 + 28 + 20 + 6 + 42 + 6 + 17);
+    expect(TITLE_LINES).toBe(2);
   });
 
   it("grows with the user's text size, up to the cap the row text sets", () => {

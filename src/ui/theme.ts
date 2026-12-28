@@ -37,6 +37,7 @@ export const c = {
 
 export const font = {
   ui: 'Inter_400Regular',
+  uiItalic: 'Inter_400Regular_Italic',
   uiMedium: 'Inter_500Medium',
   uiSemi: 'Inter_600SemiBold',
   uiBold: 'Inter_700Bold',

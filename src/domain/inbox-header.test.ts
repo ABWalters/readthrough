@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countLine, scopeTitle } from "./inbox-header.ts";
+import { countLine, scopeTitle, statusLine } from "./inbox-header.ts";
 
 const base = { open: 24, inScope: 24, matching: 24, query: "", repos: [] as string[] };
 
@@ -14,6 +14,23 @@ describe("scopeTitle", () => {
 
   it("reads All repos when none is chosen", () => {
     expect(scopeTitle([])).toBe("All repos");
+  });
+});
+
+describe("statusLine", () => {
+  const idle = { busy: false, failed: false, updated: "2h ago" };
+
+  it("shows no time while a loaded list is shown", () => {
+    expect(statusLine(idle)).toBe("");
+  });
+
+  it("says a load is running", () => {
+    expect(statusLine({ ...idle, busy: true })).toBe("refreshing…");
+  });
+
+  it("says a refresh failed, with when the list on screen was updated", () => {
+    expect(statusLine({ ...idle, failed: true })).toBe("refresh failed, updated 2h ago");
+    expect(statusLine({ ...idle, failed: true, updated: "" })).toBe("refresh failed");
   });
 });
 

@@ -1,11 +1,12 @@
-// One pull request in the inbox list. The look is the main list's: an index line, the title, then
-// the author and age chips. The title runs to two lines at most, and every row is at least the same
-// height (see row-metrics.ts), so the list reads as an even column.
+// One pull request in the inbox list (storyboard look N1). The top line has the index, the pull
+// request number in blue and the age in quiet italics. Then the title, at most two lines. Then
+// "repo · author" in grey. No label badges. Every row is at least the same height (see
+// row-metrics.ts), so the list reads as an even column.
 import { PixelRatio, Pressable, Text, View } from "react-native";
 import type { PullRequestSummary } from "../domain/pull-request.ts";
 import { timeAgo } from "../domain/time.ts";
-import { Meta, type } from "../ui/common.tsx";
-import { c } from "../ui/theme.ts";
+import { type } from "../ui/common.tsx";
+import { c, font } from "../ui/theme.ts";
 import { MAX_FONT_SCALE, rowMinHeight, TITLE_LINES } from "./row-metrics.ts";
 
 export interface InboxRowProps {
@@ -38,9 +39,26 @@ export function InboxRow({ pull, index, desk, picked, onPress }: InboxRowProps) 
         },
       ]}
     >
-      <Text numberOfLines={1} maxFontSizeMultiplier={MAX_FONT_SCALE} style={type.meta}>
-        {String(index + 1).padStart(2, "0")} · {pull.repo} · #{pull.number}
-      </Text>
+      <View style={{ flexDirection: "row", alignItems: "baseline", gap: 8 }}>
+        <Text numberOfLines={1} maxFontSizeMultiplier={MAX_FONT_SCALE} style={type.meta}>
+          {String(index + 1).padStart(2, "0")}
+        </Text>
+        <Text
+          numberOfLines={1}
+          maxFontSizeMultiplier={MAX_FONT_SCALE}
+          style={{ fontFamily: font.uiSemi, fontSize: 15, lineHeight: 20, color: c.accent }}
+        >
+          #{pull.number}
+        </Text>
+        <View style={{ flex: 1 }} />
+        <Text
+          numberOfLines={1}
+          maxFontSizeMultiplier={MAX_FONT_SCALE}
+          style={{ fontFamily: font.uiItalic, fontSize: 13, lineHeight: 17, color: c.muted }}
+        >
+          {timeAgo(pull.updatedAt)}
+        </Text>
+      </View>
       <Text
         numberOfLines={TITLE_LINES}
         maxFontSizeMultiplier={MAX_FONT_SCALE}
@@ -48,14 +66,13 @@ export function InboxRow({ pull, index, desk, picked, onPress }: InboxRowProps) 
       >
         {pull.title}
       </Text>
-      <View style={{ flexDirection: "row", gap: 6 }}>
-        <Meta numberOfLines={1} maxFontSizeMultiplier={MAX_FONT_SCALE}>
-          {pull.author}
-        </Meta>
-        <Meta numberOfLines={1} maxFontSizeMultiplier={MAX_FONT_SCALE}>
-          {timeAgo(pull.updatedAt)}
-        </Meta>
-      </View>
+      <Text
+        numberOfLines={1}
+        maxFontSizeMultiplier={MAX_FONT_SCALE}
+        style={[type.ui, { color: c.muted }]}
+      >
+        {pull.repo} · {pull.author}
+      </Text>
     </Pressable>
   );
 }

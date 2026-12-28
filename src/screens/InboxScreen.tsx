@@ -2,8 +2,8 @@
 import { useEffect, useState } from "react";
 import { Platform, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Settings } from "lucide-react-native";
-import { countLine, scopeTitle } from "../domain/inbox-header.ts";
+import { RotateCw, Settings } from "lucide-react-native";
+import { countLine, scopeTitle, statusLine } from "../domain/inbox-header.ts";
 import { listHref, pullHref } from "../domain/route.ts";
 import { timeAgo } from "../domain/time.ts";
 import { describeError } from "../github/source.ts";
@@ -58,15 +58,14 @@ function Inbox({ repos }: { repos: readonly string[] }) {
     setChosen(id);
   };
 
-  const updated =
-    inbox.loadedAt !== undefined ? `updated ${timeAgo(new Date(inbox.loadedAt).toISOString())}` : "";
-  const status = inbox.loading
-    ? "refreshing…"
-    : inbox.error && inbox.loaded
-      ? `refresh failed, ${updated}`
-      : updated;
-  // A phone pulls down to refresh. Web and the desk layout show the status as a refresh button.
-  const refreshable = Platform.OS === "web" || desk;
+  const status = statusLine({
+    busy: inbox.loading,
+    failed: Boolean(inbox.error && inbox.loaded),
+    updated: inbox.loadedAt !== undefined ? timeAgo(new Date(inbox.loadedAt).toISOString()) : "",
+  });
+  // A phone pulls down to refresh. Web shows the status as a refresh button. The desk layout has a
+  // refresh icon beside Settings instead.
+  const refreshable = Platform.OS === "web" && !desk;
   const header = (
     <InboxHeader
       title={scopeTitle(selected)}
@@ -82,9 +81,16 @@ function Inbox({ repos }: { repos: readonly string[] }) {
       onShowAllRepos={() => choose([])}
       onRefresh={() => refresh(false)}
       settings={
-        <IconButton label="Settings" onPress={() => navigate("#/settings")}>
-          <Settings size={20} color={c.fg2} />
-        </IconButton>
+        <View style={{ flexDirection: "row" }}>
+          {desk && (
+            <IconButton label="Refresh" disabled={inbox.loading} onPress={() => refresh(false)}>
+              <RotateCw size={18} color={inbox.loading ? c.faint : c.fg2} />
+            </IconButton>
+          )}
+          <IconButton label="Settings" onPress={() => navigate("#/settings")}>
+            <Settings size={20} color={c.fg2} />
+          </IconButton>
+        </View>
       }
     />
   );

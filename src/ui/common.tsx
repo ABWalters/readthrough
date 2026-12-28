@@ -152,24 +152,10 @@ export function CheckMark({ on }: { on: boolean }) {
   );
 }
 
-export function Meta({
-  children,
-  numberOfLines,
-  maxFontSizeMultiplier,
-}: {
-  children: ReactNode;
-  numberOfLines?: number;
-  maxFontSizeMultiplier?: number;
-}) {
+export function Meta({ children }: { children: ReactNode }) {
   return (
     <View style={s.chip}>
-      <Text
-        numberOfLines={numberOfLines}
-        maxFontSizeMultiplier={maxFontSizeMultiplier}
-        style={[type.meta, { color: c.chipFg }]}
-      >
-        {children}
-      </Text>
+      <Text style={[type.meta, { color: c.chipFg }]}>{children}</Text>
     </View>
   );
 }
